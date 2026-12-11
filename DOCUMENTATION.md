@@ -23,6 +23,9 @@
 - [Extensions](#extensions)
     - [Classes](#classes)
         - [NumpadListener](#numpadlistener)
+        - [NumberListener](#numberlistener)
+        - [LetterListener](#letterlistener)
+        - [KeyboardKeySet](#keyboardkeyset)
     - [Methods](#methods)
         - [Key.ToUnicode()](#keytounicode) 
 
@@ -458,6 +461,8 @@ mouse.Click();
 mouse.DoubleClick();
 ```
 
+Use `Simulate(MouseSimulateOption)` for a single button-down or button-up event at the current cursor position. The `Simulate(x, y, option)` overload moves the cursor first. Use `Click()` instead when you need a complete press and release.
+
 You can also set the coordinates of moves and clicks.
 
 ```c#
@@ -660,7 +665,7 @@ Additional functionality of the library.
 
 The **NumpadListener** class allows you to easily subscribe to numpad buttons. It is a decorator over the [KeyboardListener](#keyboardlistener) class. To create an object of this class, it needs to be passed an existing KeyboardListener through which it will create subscriptions. 
 
-Using the `Subscribe()` method, it subscribes to each numeric Numpad key. The method has a required parameter `Action<Key>` which is triggered when one of the buttons is pressed. To unsubscribe from all created subscriptions, you need to call the `Unsubscribe()` method.
+Using the `Subscribe()` method, it subscribes to each numeric Numpad key. The method takes an `Action<int>` that receives the digit (0–9) when one of the buttons is pressed. To unsubscribe from all created subscriptions, you need to call the `Unsubscribe()` method.
 
 ```c#
 var keyboardListener = new KeyboardListener();
@@ -676,6 +681,28 @@ numpadListener.Subscribe(number =>
             
 numpadListener.Unsubscribe();
 ```
+
+# NumberListener
+
+Use **NumberListener** for both the top-row digit keys and the numeric keypad, or [NumpadListener](#numpadlistener) for the keypad only. The callback receives an `int` from 0 to 9, not a `Key`.
+
+```c#
+var numbers = new NumberListener(keyboardListener);
+numbers.Subscribe(digit => SelectSlot(digit));
+
+// When this feature is no longer active:
+numbers.Unsubscribe();
+```
+
+# LetterListener
+
+**LetterListener** interprets letter keys using the active Windows keyboard layout. Its `Subscribe(Action<string>)` callback receives an uppercase letter rather than the physical key, and non-letter keys are ignored. Pass an existing `KeyboardListener` to the constructor and call `Unsubscribe()` when you no longer need the listener.
+
+Both listeners accept the optional `interval` and `keyboardEvent` arguments. The default event is `KeyboardEvent.KeyDown`.
+
+# KeyboardKeySet
+
+**KeyboardKeySet** groups commonly used WPF `Key` values as `IEnumerable<Key>` collections. Use `NumpadKeys` or `NumberKeys` to get keypad digits or both top-row and keypad digits. The other collections are `FunctionKeys` (F1–F12), `ArrowKeys`, `NavigationKeys`, `MultimediaKeys`, `EditingKeys`, and `SpecialKeys`.
 
 # **Methods**
 
